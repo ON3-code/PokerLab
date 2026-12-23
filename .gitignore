@@ -1,0 +1,8 @@
+.cph/
+poker.exe
+*.exe
+*.o
+node_modules/
+frontend/dist/
+.env
+A_Tired_Knights.cpp
