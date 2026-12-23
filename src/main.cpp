@@ -3,6 +3,18 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+string cardToString(Card c) {
+    string rank;
+
+    if(c.rank == 14) rank = "A";
+    else if(c.rank == 13) rank = "K";
+    else if(c.rank == 12) rank = "Q";
+    else if(c.rank == 11) rank = "J";
+    else rank = to_string(c.rank);
+
+    return rank + c.suit;
+}
+
 int main() {
     int n;
     cin >> n;
@@ -44,7 +56,7 @@ int main() {
     vector<vector<double>> equity;
 
     if(mode == "quick") {
-        equity = simulateMultiPlayerEquity(hands, community, 100000000);
+        equity = simulateMultiPlayerEquity(hands, community, 100000);
     }
     else if(mode == "exact") {
         equity = exactMultiPlayerEquity(hands, community);
@@ -60,9 +72,20 @@ int main() {
     for(int i = 0; i < n; i++) {
         if(i > 0) cout << ",";
 
+        vector<Card> outs = getOuts(hands, community, i);
+
         cout << "{\"win\":" << equity[i][0]
              << ",\"tie\":" << equity[i][1]
-             << ",\"equity\":" << equity[i][2] << "}";
+             << ",\"equity\":" << equity[i][2]
+             << ",\"outsCount\":" << outs.size()
+             << ",\"outs\":[";
+
+        for(int j = 0; j < outs.size(); j++) {
+            if(j > 0) cout << ",";
+            cout << "\"" << cardToString(outs[j]) << "\"";
+        }
+
+        cout << "]}";
     }
 
     cout << "]}" << endl;

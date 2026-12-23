@@ -44,3 +44,4 @@ vector<vector<double>> simulateMultiPlayerEquity(
     vector<Card> community,
     int trials
 );
+vector<Card> getOuts(vector<vector<Card>> hands, vector<Card> community, int playerIndex);

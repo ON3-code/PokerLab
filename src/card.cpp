@@ -924,3 +924,79 @@ vector<vector<double>> simulateMultiPlayerEquity(
 
     return result;
 }
+vector<Card> getOuts(vector<vector<Card>> hands, vector<Card> community, int playerIndex) {
+
+    if(playerIndex < 0 || playerIndex >= hands.size()) {
+        return {};
+    }
+
+    if(community.size() != 3 && community.size() != 4) {
+        return {};
+    }
+
+    vector<Card> deck;
+    char suits[4] = {'S', 'H', 'D', 'C'};
+
+    for(int rank = 2; rank <= 14; rank++) {
+        for(int j = 0; j < 4; j++) {
+
+            Card c = {rank, suits[j]};
+            bool used = false;
+
+            for(auto hand : hands) {
+                for(auto card : hand) {
+                    if(card.rank == c.rank && card.suit == c.suit) {
+                        used = true;
+                    }
+                }
+            }
+
+            for(auto card : community) {
+                if(card.rank == c.rank && card.suit == c.suit) {
+                    used = true;
+                }
+            }
+
+            if(!used) {
+                deck.push_back(c);
+            }
+        }
+    }
+
+    vector<Card> outs;
+
+    for(auto candidate : deck) {
+
+        vector<Card> board = community;
+        board.push_back(candidate);
+
+        vector<int> bestValue;
+        vector<int> winners;
+
+        for(int i = 0; i < hands.size(); i++) {
+
+            vector<Card> fullHand = hands[i];
+
+            for(auto card : board) {
+                fullHand.push_back(card);
+            }
+
+            vector<int> value = getHandValue(fullHand);
+
+            if(i == 0 || compareHands(value, bestValue) > 0) {
+                bestValue = value;
+                winners.clear();
+                winners.push_back(i);
+            }
+            else if(compareHands(value, bestValue) == 0) {
+                winners.push_back(i);
+            }
+        }
+
+        if(winners.size() == 1 && winners[0] == playerIndex) {
+            outs.push_back(candidate);
+        }
+    }
+
+    return outs;
+}

@@ -154,7 +154,7 @@ async function calculateEquity() {
   const currentRequest = ++requestId.current
 
   try {
-    const response = await fetch('http://localhost:3000/api/equity', {
+    const response = await fetch('https://pokerequity.onrender.com/api/equity', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -197,7 +197,7 @@ useEffect(() => {
     setApiError('')
 
     try {
-      const response = await fetch('http://localhost:3000/api/equity', {
+      const response = await fetch('https://pokerequity.onrender.com/api/equity', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -280,6 +280,10 @@ useEffect(() => {
   ].filter(card => card !== '')
 
   const selectedCount = allSelectedCards.length
+  const knownCardCount = allSelectedCards.length
+const remainingCards = 52 - knownCardCount
+const canShowOuts = communityCards.filter(card => card !== '').length === 3 ||
+                    communityCards.filter(card => card !== '').length === 4
 
   let currentValue = ''
 
@@ -467,6 +471,63 @@ const pieGradient = equityResults.length > 0
             </div>
 
             <div className="equity-details">
+              {canShowOuts && (
+  <div className="outs-section">
+    <div className="outs-header">
+      <div>
+        <span className="outs-eyebrow">NEXT CARD ANALYSIS</span>
+        <h3>Winning Outs</h3>
+      </div>
+
+      <div className="outs-count">
+        <strong>{result.outsCount ?? 0}</strong>
+        <span>OUTS</span>
+      </div>
+    </div>
+
+    <div className="outs-probability">
+      <div>
+        <span>Next card winning chance</span>
+        <strong>
+          {remainingCards > 0
+            ? ((result.outsCount / remainingCards) * 100).toFixed(1)
+            : '0.0'}%
+        </strong>
+      </div>
+
+      <div className="outs-progress">
+        <div
+          className="outs-progress-fill"
+          style={{
+            width: `${remainingCards > 0
+              ? (result.outsCount / remainingCards) * 100
+              : 0}%`
+          }}
+        />
+      </div>
+    </div>
+
+    <div className="outs-cards">
+      {(result.outs || []).length > 0 ? (
+        result.outs.map(cardValue => {
+          const card = deck.find(c => c.value === cardValue)
+
+          return card ? (
+            <div
+              className={`outs-playing-card ${card.color}`}
+              key={cardValue}
+            >
+              <span>{card.rank}</span>
+              <span>{card.symbol}</span>
+            </div>
+          ) : null
+        })
+      ) : (
+        <p className="no-outs">No immediate winning outs found.</p>
+      )}
+    </div>
+  </div>
+)}
               <span>Win: {result.win.toFixed(2)}%</span>
               <span>Tie: {result.tie.toFixed(2)}%</span>
             </div>
