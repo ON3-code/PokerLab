@@ -34,7 +34,10 @@ app.post('/api/equity', (req, res) => {
         mode
     ].join('\n') + '\n';
 
-    const exePath = path.resolve(__dirname, '../poker.exe');
+    const exePath = path.resolve(
+    __dirname,
+    process.platform === 'win32' ? '../poker.exe' : '../poker'
+);
 
     const process = spawn(exePath);
 
@@ -71,6 +74,8 @@ app.post('/api/equity', (req, res) => {
     process.stdin.end();
 });
 
-app.listen(3000, () => {
-    console.log('PokerLab backend running on http://localhost:3000');
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`PokerLab backend running on port ${PORT}`);
 });
