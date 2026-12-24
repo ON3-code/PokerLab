@@ -18,7 +18,61 @@ const deck = ranks.flatMap(rank =>
     color: suit.color
   }))
 )
+const quickLoadingQuotes = [
+  "AK looks pretty. Let's see if it can actually deliver.",
+  "Pocket Aces are everyone's favourite. Until the flop arrives.",
+  "The river has a funny way of ruining celebrations.",
+  "Your opponent might be bluffing. The math isn't.",
+  "Calculating your chances of heartbreak...",
+  "Even pocket kings have trust issues.",
+  "One bad river can humble a millionaire.",
+  "Luck is temporary. Probability is forever.",
+  "The deck has 52 cards. Your excuses are unlimited.",
+  "The calculator is working harder than your poker face.",
+  "Testing your luck against probability.",
+  "Shuffling the universe. One simulation at a time.",
+  "Your pocket pair is under investigation.",
+  "The flop doesn't care about your confidence.",
+  "Trust your reads. Verify your odds.",
+  "Big bets, bigger regrets.",
+  "Variance is just probability being dramatic.",
+  "Never celebrate before the river.",
+  "Your equity is getting a reality check.",
+  "Running simulations. The virtual deck is busy.",
+  "The odds don't have favourites.",
+  "Your hand has potential. Let's check the numbers.",
+  "Poker is easy. Until someone deals the cards.",
+  "The math is taking its time. Unlike your opponent.",
+  "A little luck, a lot of probability."
+]
 
+const exactLoadingQuotes = [
+  "Running through every possible future...",
+  "No guesses. No shortcuts. Just mathematics.",
+  "Checking every possible board before making a call.",
+  "Every possible river is getting its moment.",
+  "52 cards. Millions of possibilities. One answer.",
+  "No sampling. Just the whole truth.",
+  "The deck has no secrets left to hide.",
+  "Brute force? More like brute brilliance.",
+  "Calculating your poker destiny, one board at a time.",
+  "Every possible outcome is on trial.",
+  "The math doesn't believe in lucky guesses.",
+  "Searching every possible path to victory.",
+  "No stone left unturned. No card left unchecked.",
+  "Your odds are getting the full investigation.",
+  "Exhaustively calculating your poker destiny.",
+  "The river is coming. We are checking all of them.",
+  "Every combination matters. Every card counts.",
+  "The universe of possible boards is being explored.",
+  "Precision takes patience. So does poker.",
+  "Checking every possible future before the showdown.",
+  "Your opponent has a plan. Let's calculate around it.",
+  "No approximations. No cutting corners.",
+  "The final verdict will be mathematically certified.",
+  "Counting possibilities so you don't have to.",
+  "The answer is somewhere in all these combinations."
+]
 function App() {
   const [numPlayers, setNumPlayers] = useState(2)
 
@@ -33,6 +87,39 @@ function App() {
 const [error, setError] = useState('')
 const [equityResults, setEquityResults] = useState([])
 const [loading, setLoading] = useState(false)
+const [loadingQuote, setLoadingQuote] = useState('')
+const resultsRef = useRef(null)
+const [shouldScrollToResults, setShouldScrollToResults] = useState(false)
+
+useEffect(() => {
+  if (!loading) {
+    setLoadingQuote('')
+    return
+  }
+
+  const quotes = mode === 'exact'
+    ? exactLoadingQuotes
+    : quickLoadingQuotes
+
+  let previousIndex = -1
+
+  function changeQuote() {
+    let nextIndex
+
+    do {
+      nextIndex = Math.floor(Math.random() * quotes.length)
+    } while (nextIndex === previousIndex)
+
+    previousIndex = nextIndex
+    setLoadingQuote(quotes[nextIndex])
+  }
+
+  changeQuote()
+
+  const interval = setInterval(changeQuote, 3500)
+
+  return () => clearInterval(interval)
+}, [loading, mode])
 const [apiError, setApiError] = useState('')
 const requestId = useRef(0)
   function changePlayerCount(count) {
@@ -146,7 +233,7 @@ async function calculateEquity() {
       return
     }
   }
-
+setShouldScrollToResults(true)
   setError('')
   setApiError('')
   setLoading(true)
@@ -229,6 +316,16 @@ useEffect(() => {
 
   return () => clearTimeout(timer)
 }, [playerHands, communityCards, numPlayers])
+useEffect(() => {
+  if (shouldScrollToResults && equityResults.length > 0 && !loading) {
+    resultsRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    })
+
+    setShouldScrollToResults(false)
+  }
+}, [equityResults, loading, shouldScrollToResults])
   function renderCard(slot) {
     let value = ''
 
@@ -400,7 +497,25 @@ const pieGradient = equityResults.length > 0
             </div>
           </div>
         </section>
+              {loading && (
+  <div className="inline-loading">
+    <div className="loading-logo">♠</div>
 
+    <p className="loading-eyebrow">
+      POKERLAB · {mode === 'exact' ? 'EXACT MODE' : 'QUICK ESTIMATE'}
+    </p>
+
+    <h3>{loadingQuote}</h3>
+
+    <div className="loading-spinner"></div>
+
+    <p className="loading-subtitle">
+      {mode === 'exact'
+        ? 'Checking every possible outcome...'
+        : 'Running simulations to estimate your equity...'}
+    </p>
+  </div>
+)}
         <section className="calculation-panel">
           <div className="mode-section">
             <div>
@@ -439,7 +554,10 @@ const pieGradient = equityResults.length > 0
 </button>
         </section>
               {equityResults.length > 0 && (
-  <section className="calculation-panel results-panel">
+  <section
+  ref={resultsRef}
+  className="calculation-panel results-panel"
+>
     <h2>Equity Results</h2>
     <p className="results-subtitle">
       {loading ? 'Updating probabilities...' : 'Your current winning probabilities'}
@@ -544,7 +662,6 @@ const pieGradient = equityResults.length > 0
           <span>Built for poker enthusiasts.</span>
         </footer>
       </main>
-
       {activeSlot !== null && (
         <div className="picker-overlay" onClick={() => setActiveSlot(null)}>
           <div className="picker-modal" onClick={event => event.stopPropagation()}>
